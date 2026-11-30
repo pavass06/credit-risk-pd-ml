@@ -6,6 +6,10 @@ défaut (PD)**, face à la régression logistique de référence.
 Projet de dernière année, Centrale Marseille × EY (Quantitative Advisory
 Services), 2026-2027.
 
+> **Nouveau dans l'équipe ou de retour après une pause ?** Lire d'abord
+> [`docs/POINT_EQUIPE.md`](docs/POINT_EQUIPE.md) : le sujet, l'état de l'art, les pièges et les
+> prochaines étapes, en 10 minutes.
+
 ## Ce que fait le dépôt
 
 Un seul protocole pour tous les modèles et tous les jeux de données :
