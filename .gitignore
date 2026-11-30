@@ -1,0 +1,40 @@
+# --- Données : JAMAIS dans git (dépôt public) ---
+data/raw/
+data/processed/
+*.csv
+*.csv.gz
+*.gzip
+*.parquet
+*.xlsx
+*.xls
+*.zip
+*.data
+!data/README.md
+
+# Prédictions détaillées (régénérables avec `pdbench run`)
+results/*/preds/
+
+# Documents de travail : restent sur le Drive
+*.pdf
+*.pptx
+*.docx
+
+# Secrets
+.env
+kaggle.json
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Notebooks / OS / IDE
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/
