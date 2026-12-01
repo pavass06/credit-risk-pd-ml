@@ -49,7 +49,7 @@ Vulgarisation, état de l'art et prochaines étapes : [`docs/POINT_EQUIPE.md`](d
 ## Commandes
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv ~/.venvs/pdbench && source ~/.venvs/pdbench/bin/activate   # hors iCloud
 pip install -e ".[trees,dev]"            # + ".[bayes]" (PyMC), ".[tabpfn]"
 pre-commit install                       # nbstripout + ruff avant chaque commit
 pytest -m "not slow" && ruff check src tests   # ce que lance la CI
@@ -102,6 +102,16 @@ Comment refaire leur benchmark : [`docs/reproduire_historique.md`](docs/reprodui
 - SBA en découpage temporel : le test tombe sur les millésimes 2006-2008 de la crise (défaut de
   10 % au train, 33 % au test), donc l'AUC de la logit baisse. HMEQ : les valeurs manquantes
   sont très prédictives, et l'imputation par la médiane les efface pour la logit.
+- `bayes_logit` sur macOS : dès quelques milliers de valeurs en entrée (German compris),
+  l'échantillonnage parallèle de PyMC plante (`EOFError`). Contournement : `--param chains=1`.
+  Correctif à faire dans `models/bayes.py` : `pm.sample(..., mp_ctx="forkserver")`, testé et
+  fonctionnel. PyMC n'a pas encore de version pour Python 3.15 : utiliser Python 3.12.
 - **iCloud** : le repo est dans `~/Documents`, que iCloud synchronise. Garder les données et
   les résultats lourds hors du repo (`PDBENCH_DATA=$HOME/pdbench-data`). Se méfier des
-  doublons « fichier 2.py » et des fichiers évincés du disque.
+  doublons « fichier 2.py » et des fichiers évincés du disque. Le venv aussi doit vivre hors de
+  `Documents` (`~/.venvs/pdbench`) : iCloud remet sans cesse le drapeau `hidden` sur un `.venv`
+  du repo, Python ≥ 3.13 ignore alors le `.pth` de l'installation éditable, et
+  `import pdbench` échoue (`No module named 'pdbench'`).
+- Un `pdbench download --force` interrompu laisse un fichier tronqué, que `pdbench` prend
+  ensuite pour une base complète. Après une coupure, supprimer le dossier de la base et
+  relancer le téléchargement.

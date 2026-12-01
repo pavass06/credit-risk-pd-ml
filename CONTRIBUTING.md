@@ -11,6 +11,10 @@ pre-commit install                     # nettoie les sorties des notebooks et li
 pytest -m "not slow"                   # doit être vert
 ```
 
+Repo dans un dossier synchronisé (iCloud, OneDrive) ? Créer le venv ailleurs, par exemple
+`python -m venv ~/.venvs/pdbench` : la synchronisation peut cacher des fichiers du `.venv`, et
+`import pdbench` échoue alors.
+
 ## Règles
 
 1. **Jamais de push sur `main`.** Une branche par sujet : `feat/<prenom>-<sujet>`
