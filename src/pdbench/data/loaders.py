@@ -1,13 +1,12 @@
 """Chargeurs des jeux de données retenus par l'équipe (cf. Meeting_2 / Meeting_3).
 
 Chaque chargeur lit les fichiers bruts dans `DATA_DIR/<nom>/` et renvoie un
-PDDataset. Les données ne sont JAMAIS versionnées : voir data/README.md pour
-les liens de téléchargement.
+PDDataset. S'ils n'y sont pas, ils sont téléchargés automatiquement depuis leur
+source officielle (voir download.py). Les données ne sont JAMAIS versionnées.
 """
 
 from __future__ import annotations
 
-import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -15,20 +14,44 @@ import pandas as pd
 
 from pdbench.config import DATA_DIR, SEED
 from pdbench.data.base import TARGET, PDDataset
+from pdbench.data.download import SOURCES, DownloadError, auto_download_enabled, fetch
 
 
 class DataNotFoundError(FileNotFoundError):
     pass
 
 
-def _find(folder: Path, candidates: list[str], how_to: str) -> Path:
+def _search(folder: Path, candidates: list[str]) -> Path | None:
     for name in candidates:
-        p = folder / name
-        if p.exists():
-            return p
+        if (folder / name).exists():
+            return folder / name
+    if folder.exists():  # fichiers rangés dans un sous-dossier (archive dézippée)
+        for name in candidates:
+            hit = next(folder.rglob(name), None)
+            if hit is not None:
+                return hit
+    return None
+
+
+def _find(folder: Path, candidates: list[str], how_to: str) -> Path:
+    """Cherche le fichier ; à défaut, le télécharge depuis sa source (dossier = nom
+    du dataset). Lève DataNotFoundError avec la marche à suivre si rien ne marche."""
+    hit = _search(folder, candidates)
+    if hit is not None:
+        return hit
+    name = folder.name
+    error = ""
+    if name in SOURCES and auto_download_enabled():
+        try:
+            fetch(name, folder.parent)
+            hit = _search(folder, candidates)
+            if hit is not None:
+                return hit
+        except DownloadError as e:
+            error = f"\n{e}"
     raise DataNotFoundError(
-        f"Aucun de {candidates} trouvé dans {folder}.\n{how_to}\n"
-        "Voir data/README.md (ou définir PDBENCH_DATA vers le dossier Drive)."
+        f"Aucun de {candidates} trouvé dans {folder}.{error}\n{how_to}\n"
+        "Voir data/README.md, ou lancer `pdbench download -d " + name + "`."
     )
 
 
@@ -37,7 +60,11 @@ def _read_any(path: Path, **kw) -> pd.DataFrame:
         return pd.read_parquet(path)
     if path.suffix in {".xlsx", ".xls"}:
         return pd.read_excel(path)
-    compression = "gzip" if path.suffix in {".gz", ".gzip"} else "infer"
+    # On regarde le contenu, pas l'extension : le fichier Kaggle de Lending Club
+    # s'appelle « .gzip » mais c'est un CSV en clair.
+    with open(path, "rb") as f:
+        is_gzip = f.read(2) == b"\x1f\x8b"
+    compression = "gzip" if is_gzip else ("infer" if path.suffix not in {".gz", ".gzip"} else None)
     return pd.read_csv(path, low_memory=False, compression=compression, **kw)
 
 
@@ -93,8 +120,6 @@ def load_synthetic(n: int = 6000, seed: int = SEED) -> PDDataset:
 # ---------------------------------------------------------------------------
 # German Credit (UCI Statlog) — B2C, 1 000 prêts, ~30 % de défaut, pas de date
 # ---------------------------------------------------------------------------
-GERMAN_URL = ("https://archive.ics.uci.edu/ml/machine-learning-databases/"
-              "statlog/german/german.data")
 GERMAN_COLS = [
     "compte_courant", "duree_mois", "historique_credit", "motif", "montant",
     "epargne", "anciennete_emploi", "taux_effort", "statut_perso_sexe",
@@ -109,18 +134,9 @@ GERMAN_MOTIFS = {
 }
 
 
-def load_german(data_dir: Path = DATA_DIR, download: bool = True) -> PDDataset:
+def load_german(data_dir: Path = DATA_DIR) -> PDDataset:
     folder = data_dir / "german"
-    path = folder / "german.data"
-    if not path.exists() and download:
-        folder.mkdir(parents=True, exist_ok=True)
-        try:
-            urllib.request.urlretrieve(GERMAN_URL, path)
-        except OSError as e:
-            path.unlink(missing_ok=True)
-            raise DataNotFoundError(f"Téléchargement impossible ({e}). "
-                                    f"Récupérer {GERMAN_URL} dans {folder}") from e
-    path = _find(folder, ["german.data"], f"Télécharger {GERMAN_URL}")
+    path = _find(folder, ["german.data"], "UCI : https://archive.ics.uci.edu/dataset/144")
     df = pd.read_csv(path, sep=" ", header=None, names=GERMAN_COLS)
     df[TARGET] = (df.pop("classe") == 2).astype(int)
     df["motif"] = df["motif"].map(GERMAN_MOTIFS)

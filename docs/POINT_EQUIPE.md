@@ -120,8 +120,9 @@ pdbench run -d german -m logit logit_l2 lgbm xgb
 pdbench benchmark                               # tableau dans results/benchmark.md
 ```
 
-- Les données ne vont **jamais** dans le repo (il est public). Elles restent sur le Drive, dossier
-  `3_DataSets`, un sous-dossier par dataset ; voir `data/README.md`.
+- Les données ne vont **jamais** dans le repo (il est public), mais elles se téléchargent toutes
+  seules au premier usage depuis l'UCI ou Kaggle : `pdbench run -d taiwan -m logit_l2` suffit.
+  Pour TabPFN, chacun crée sa propre clé Prior Labs. Détails dans `data/README.md`.
 - Sur Colab : `notebooks/00_quickstart_colab.ipynb`.
 - On ne pousse jamais sur `main` : une branche, une Pull Request, une relecture (voir
   `CONTRIBUTING.md`).
@@ -138,7 +139,7 @@ pseudo GitHub à Julien pour l'invitation.
 | Victorien | Vérifier que le chargeur Lending Club donne les mêmes lignes que son nettoyage ; porter ses réglages Optuna dans `trees.py` | Lending Club |
 | Thomas | Faire tourner TabPFN sur GPU (Colab) ; comparer avec LightGBM à taille de train égale | German, Taiwan, HMEQ, puis Lending Club sous-échantillonné (1 000 / 5 000 / 10 000 lignes) |
 | Martin | Retrouver son AUC German (0,785) avec `bayes_logit` ; l'étendre avec le secteur comme groupe | German, puis SBA |
-| Antonin | Déposer tous les fichiers bruts sur le Drive au bon format ; Home Credit avec les tables bureau | Tous |
+| Antonin | Vérifier que `pdbench download -d all` récupère bien chaque base ; Home Credit avec les tables bureau | Tous |
 | Zohra | Tenir le tableau de benchmark ; rédiger la grille « quelle méthode pour quel contexte » | Tous |
 
 **Où lancer quoi** (pour XGBoost et TabPFN notamment) :

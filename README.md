@@ -49,7 +49,8 @@ pdbench benchmark                                # -> results/benchmark.md
 pdbench plot -d german                           # ROC + fiabilité
 ```
 
-Pour les autres datasets : [`data/README.md`](data/README.md).
+Les autres bases se téléchargent toutes seules au premier usage, depuis l'UCI ou Kaggle
+(`pdbench datasets` pour la liste, détails dans [`data/README.md`](data/README.md)).
 Sur Colab : [`notebooks/00_quickstart_colab.ipynb`](notebooks/00_quickstart_colab.ipynb).
 
 Options utiles :

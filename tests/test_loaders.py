@@ -3,6 +3,7 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from pdbench.data.loaders import load_lending_club, load_sba
 
@@ -10,7 +11,7 @@ N = 400
 rng = np.random.default_rng(0)
 
 
-def _fake_lending_club(folder):
+def _fake_lending_club(folder, compression="gzip"):
     months = pd.date_range("2016-01-01", "2020-06-01", freq="MS").strftime("%b-%Y")
     df = pd.DataFrame({
         "id": range(N), "loan_amnt": rng.integers(1000, 35000, N), "funded_amnt": 1,
@@ -23,11 +24,13 @@ def _fake_lending_club(folder):
         "earliest_cr_line": "Jan-2001", "fico_range_low": 700, "fico_range_high": 704,
     })
     folder.mkdir(parents=True)
-    df.to_csv(folder / "Loan_status_2007-2020Q3.gzip", index=False, compression="gzip")
+    # Le fichier Kaggle s'appelle .gzip mais est un CSV en clair : on teste les deux cas.
+    df.to_csv(folder / "Loan_status_2007-2020Q3.gzip", index=False, compression=compression)
 
 
-def test_lending_club_loader(tmp_path):
-    _fake_lending_club(tmp_path / "lending_club")
+@pytest.mark.parametrize("compression", ["gzip", None])
+def test_lending_club_loader(tmp_path, compression):
+    _fake_lending_club(tmp_path / "lending_club", compression)
     ds = load_lending_club(tmp_path)
     feats = ds.feature_cols()
     assert set(ds.df["target"].unique()) <= {0, 1}
