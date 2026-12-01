@@ -18,7 +18,7 @@ pytest -m "not slow"                   # doit être vert
 2. **Une Pull Request** par branche, relue par au moins une personne.
    La CI (tests + lint) doit être verte.
 3. **Aucune donnée, aucun PDF, aucun document EY** dans le dépôt : il est public.
-   Les données restent sur le Drive / en local (voir `data/README.md`).
+   Les données se téléchargent toutes seules en local (voir `data/README.md`).
 4. Les métriques ne se recodent pas dans les notebooks : on utilise `pdbench.metrics`.
    Si une métrique manque, on l'ajoute là (avec un test), pour tout le monde.
 5. `git pull` avant de commencer à travailler.
@@ -62,7 +62,8 @@ L'importer dans `src/pdbench/models/__init__.py`, puis :
 
 Écrire `load_xxx()` dans `src/pdbench/data/loaders.py` qui renvoie un `PDDataset`
 (cible `target` 0/1, `date_col` si les prêts sont datés, `sensitive_cols`), l'ajouter
-à `DATASETS` dans `data/__init__.py`, et documenter le téléchargement dans `data/README.md`.
+à `DATASETS` dans `data/__init__.py`, ajouter sa source dans `data/download.py` (`SOURCES`),
+et la documenter dans `data/README.md`.
 Seules des transformations ligne à ligne au chargement : tout ce qui s'apprend
 (imputation, normalisation) se fait après le découpage.
 
