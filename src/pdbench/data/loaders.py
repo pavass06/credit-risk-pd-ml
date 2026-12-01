@@ -60,7 +60,11 @@ def _read_any(path: Path, **kw) -> pd.DataFrame:
         return pd.read_parquet(path)
     if path.suffix in {".xlsx", ".xls"}:
         return pd.read_excel(path)
-    compression = "gzip" if path.suffix in {".gz", ".gzip"} else "infer"
+    # On regarde le contenu, pas l'extension : le fichier Kaggle de Lending Club
+    # s'appelle « .gzip » mais c'est un CSV en clair.
+    with open(path, "rb") as f:
+        is_gzip = f.read(2) == b"\x1f\x8b"
+    compression = "gzip" if is_gzip else ("infer" if path.suffix not in {".gz", ".gzip"} else None)
     return pd.read_csv(path, low_memory=False, compression=compression, **kw)
 
 
