@@ -3,11 +3,14 @@ repos:
     rev: 0.8.1
     hooks:
       - id: nbstripout          # efface les sorties des notebooks avant commit
+        # + métadonnées Colab : nom et identifiant Google de l'auteur, lien Drive
+        args: ["--extra-keys", "metadata.colab metadata.accelerator cell.metadata.colab cell.metadata.executionInfo cell.metadata.outputId"]
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.8.4
     hooks:
       - id: ruff
         args: [--fix]
+        exclude: ^notebooks/equipe/   # archives de l'équipe : on ne réécrit pas leur code
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
