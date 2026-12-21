@@ -1,6 +1,6 @@
 # Point d'équipe — où on en est et ce qu'on fait ensuite
 
-*Mis à jour le 30 novembre 2026. À lire par toute l'équipe (10 minutes).*
+*Mis à jour le 1er décembre 2026. À lire par toute l'équipe (10 minutes).*
 
 ## En une minute
 
@@ -10,7 +10,8 @@
 - **Ce qui est décidé** : 4 modèles (logit, arbres boostés, logit bayésienne, TabPFN), 5 axes de
   mesure, 6 jeux de données (4 particuliers, 2 entreprises), Lending Club comme base de travail.
 - **Ce qui est fait** : état de l'art, exploration des datasets, une baseline logit sur 5 d'entre
-  eux, un premier LightGBM sur Lending Club.
+  eux, un premier LightGBM sur Lending Club, un premier TabPFN (Thomas) et une logit bayésienne
+  sur German (Martin).
 - **Le problème** : chacun a mesuré à sa façon (découpage, seuil, métriques), donc les chiffres
   ne se comparent pas encore.
 - **La solution** : ce repo. Une commande lance n'importe quel modèle sur n'importe quel dataset
@@ -78,6 +79,20 @@ Dans le repo, ce seuil est toujours choisi sur la validation, puis appliqué au 
 | ~13 nov. — Meeting_2 | Choix des datasets, baseline logit sur chacun |
 | Fin nov. — Meeting_3 | Premiers résultats LightGBM sur Lending Club ; prochaine étape annoncée : une pipeline standardisée |
 | 30 nov. | Ce repo : la pipeline standardisée |
+| 1er déc. | Téléchargement automatique testé pour de vrai sur 5 bases (Home Credit reste à tester avec un compte Kaggle) ; notebooks de Victorien, Thomas et Martin rangés dans [`notebooks/equipe/`](../notebooks/equipe/README.md) |
+
+**Les notebooks de l'équipe** (chiffres lus dans les notebooks, chacun avec son propre protocole,
+donc **pas comparables entre eux**) :
+
+- **TabPFN (Thomas)** : un premier TabPFN tourne sur un extrait de Lending Club (227 214 prêts), sur
+  GPU Colab. Le modèle ne lit que 10 000 lignes d'entraînement (7 % du train), et obtient une AUC de
+  0,714 sur le test (Brier 0,138). C'est du même ordre que les arbres sur Lending Club, avec 14 fois
+  moins de lignes. Le notebook calcule aussi des importances (SHAP approché et permutation) : le taux
+  d'intérêt et le revenu arrivent en tête, comme pour LightGBM.
+- **LightGBM / XGBoost (Victorien)** : LightGBM réglé par Optuna, AUC 0,707 [0,700 ; 0,715] contre
+  0,700 pour une logit sur le même test.
+- **Logit bayésienne (Martin)** : sur German, AUC 0,784 contre 0,782 pour la logit classique. Le
+  gain apparaît surtout avec peu de données : avec 100 prêts, le Brier passe de 0,295 à 0,206.
 
 **Les datasets**
 

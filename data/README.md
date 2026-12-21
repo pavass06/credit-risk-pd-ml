@@ -11,6 +11,9 @@ pdbench run -d taiwan -m logit_l2    # télécharge Taiwan si besoin, puis lance
 pdbench download -d all              # ou tout récupérer d'avance
 ```
 
+Sans compte Kaggle, `download -d all` récupère toutes les bases sauf Home Credit, puis s'arrête
+en erreur (code 2, « User is not authenticated ») : c'est normal, voir plus bas.
+
 Changer de base, c'est changer `-d` :
 
 ```bash

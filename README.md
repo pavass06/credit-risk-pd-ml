@@ -83,9 +83,15 @@ src/pdbench/
 ├── reporting.py   tableau de benchmark et graphiques
 └── cli.py         la commande `pdbench`
 results/           un JSON par (dataset, modèle), versionné = état du benchmark
-notebooks/         exploration et illustrations
-docs/              protocole, notes
+notebooks/         démarrage Colab, exploration et illustrations
+└── equipe/        notebooks de travail de l'équipe (archive, cellules intactes)
+docs/              protocole, point d'équipe, reproduction du projet historique EY
+CLAUDE.md          contexte pour Claude Code : décisions, carte du code, règles, pièges
 ```
+
+Les notebooks de travail de l'équipe (LightGBM/XGBoost, TabPFN, logit bayésienne) sont
+dans [`notebooks/equipe/`](notebooks/equipe/README.md), avec ce que chacun montre et ses limites.
+Si vous travaillez avec Claude Code, il lit [`CLAUDE.md`](CLAUDE.md) au démarrage.
 
 ## Équipe
 

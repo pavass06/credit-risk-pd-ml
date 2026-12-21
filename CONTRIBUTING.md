@@ -11,6 +11,10 @@ pre-commit install                     # nettoie les sorties des notebooks et li
 pytest -m "not slow"                   # doit être vert
 ```
 
+Repo dans un dossier synchronisé (iCloud, OneDrive) ? Créer le venv ailleurs, par exemple
+`python -m venv ~/.venvs/pdbench` : la synchronisation peut cacher des fichiers du `.venv`, et
+`import pdbench` échoue alors.
+
 ## Règles
 
 1. **Jamais de push sur `main`.** Une branche par sujet : `feat/<prenom>-<sujet>`
@@ -69,6 +73,17 @@ Seules des transformations ligne à ligne au chargement : tout ce qui s'apprend
 
 ## Notebooks
 
-Les notebooks (`notebooks/`) servent à explorer et à illustrer, pas à porter le
-code commun. Nommage : `NN_sujet_prenom.ipynb`. Les sorties sont effacées
-automatiquement au commit (`nbstripout`).
+Les notebooks servent à explorer et à illustrer, pas à porter le code commun.
+Les sorties et les métadonnées Colab (nom, identifiant Google) sont effacées
+automatiquement au commit (`nbstripout`, après `pre-commit install`).
+
+| Où | Quoi | Nommage |
+|---|---|---|
+| `notebooks/` | notebooks qui utilisent `pdbench` (démo, illustrations pour la soutenance) | `NN_sujet_prenom.ipynb` (ex. `01_shap_lending_club_julien.ipynb`) |
+| `notebooks/equipe/` | travail personnel apporté tel quel (brouillons, essais hors `pdbench`) | `prenom_sujet.ipynb` (ex. `thomas_tabpfn.ipynb`) |
+
+Pour un notebook d'équipe : ne pas réécrire ses cellules, retirer toute clé avant de le
+copier (remplacer par `COLLER_VOTRE_TOKEN_ICI`), ne jamais y joindre de données, et ajouter
+une ligne dans [`notebooks/equipe/README.md`](notebooks/equipe/README.md) (auteur, dataset,
+résultats lisibles, module `pdbench` équivalent, points d'attention). Ses chiffres restent
+indicatifs : seuls ceux de `pdbench` entrent dans le benchmark.

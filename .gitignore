@@ -38,3 +38,9 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Matériel EY (projet historique) : usage interne, jamais sur le repo public
+ey_historique/
+
+# Dossier d'attente des imports du Drive
+_import_drive/
